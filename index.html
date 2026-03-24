@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>近期科研进展汇报</title>
+  <link rel="stylesheet" href="vendor/reveal/dist/reset.css">
+  <link rel="stylesheet" href="vendor/reveal/dist/reveal.css">
+  <link rel="stylesheet" href="vendor/reveal/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section>
+        <div class="slide-shell title-slide">
+          <div class="slide-header">
+            <div class="eyebrow">5 分钟汇报</div>
+            <div class="time-pill">约 25s</div>
+          </div>
+          <div class="title-block">
+            <h1>近期科研进展汇报</h1>
+            <p class="lead">
+              主题聚焦 <strong>3DGS + SfM / pose optimization</strong>：
+              从 <strong>GloSplat</strong> 到 <strong>SalientGS</strong>
+            </p>
+          </div>
+          <div class="summary-grid two-col">
+            <div class="panel summary-card">
+              <div class="card-tag">工作一</div>
+              <h3>GloSplat</h3>
+              <p>把显式 SfM tracks 保留到 3DGS 训练阶段，持续做联合位姿-外观优化。</p>
+              <div class="chip-row">
+                <span class="chip">13.3x speedup</span>
+                <span class="chip">28.86 dB</span>
+              </div>
+            </div>
+            <div class="panel summary-card">
+              <div class="card-tag">工作二</div>
+              <h3>SalientGS</h3>
+              <p>在联合优化框架上继续做 importance-guided MCMC Gaussian allocation。</p>
+              <div class="chip-row">
+                <span class="chip">15 min E2E</span>
+                <span class="chip">Best LPIPS</span>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-banner">
+            <span>汇报内容：科研进展、阶段性结果、现存问题</span>
+            <span>所有图片均来自论文原图</span>
+          </div>
+        </div>
+        <aside class="notes">
+          这一页控制在 30 秒。先说明本次汇报围绕两篇连续工作展开，主线都是让 3DGS 不再依赖完全冻结的 SfM 前端。
+          第一篇 GloSplat 解决联合位姿优化，第二篇 SalientGS 在此基础上继续解决 Gaussian 分配效率问题。
+        </aside>
+      </section>
+
+      <section>
+        <div class="slide-shell">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">研究主线</div>
+              <h2>从“冻结接口”走向“统一优化”</h2>
+            </div>
+            <div class="time-pill">约 40s</div>
+          </div>
+          <div class="two-up">
+            <figure class="panel figure-panel">
+              <img src="assets/glosplat-overview.png" alt="GloSplat pipeline overview">
+              <figcaption>GloSplat：先做全局 SfM 初始化，再在 3DGS 训练中持续优化相机位姿与 Gaussian。</figcaption>
+            </figure>
+            <figure class="panel figure-panel">
+              <img src="assets/salientgs-overview.png" alt="SalientGS pipeline overview">
+              <figcaption>SalientGS：在统一管线内进一步做显著性驱动的 Gaussian birth / relocation。</figcaption>
+            </figure>
+          </div>
+          <div class="bottom-banner">
+            <span>共同问题：传统流程前后割裂，误差无法跨阶段传递</span>
+            <span>研究推进：从几何锚点持续优化，走向显著性驱动的表示分配</span>
+          </div>
+        </div>
+        <aside class="notes">
+          这一页用来交代两篇工作的连续性。核心矛盾是传统 3DGS 管线前后割裂，SfM 出错后端很难补救。
+          GloSplat 的贡献是让几何锚点持续参与训练，SalientGS 的贡献是把有限表示能力更主动地投向难点区域。
+        </aside>
+      </section>
+
+      <section>
+        <div class="slide-shell">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">工作一</div>
+              <h2>GloSplat：联合位姿-外观优化</h2>
+            </div>
+            <div class="time-pill">约 50s</div>
+          </div>
+          <div class="hero-layout compact-hero">
+            <div class="panel figure-panel teaser-figure">
+              <img src="assets/glosplat-teaser.png" alt="GloSplat teaser accuracy speed chart">
+              <figcaption>论文结果图：GloSplat-F 进入速度-精度 Pareto 前沿，GloSplat-A 达到最高精度。</figcaption>
+            </div>
+            <div class="panel text-panel">
+              <ul class="big-list">
+                <li>核心思想：把 <strong>显式 SfM feature tracks</strong> 作为独立参数保留下来，与 Gaussian 分开优化。</li>
+                <li>训练阶段同时使用 <strong>photometric loss + reprojection BA loss</strong>，避免纯光度约束带来的早期漂移。</li>
+                <li>结果上，<strong>GloSplat-F</strong> 相比 GPU COLMAP+3DGS 达到 <strong>13.3x</strong> 加速，<strong>GloSplat-A</strong> 取得 <strong>28.86 dB</strong> 最高精度。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bottom-banner">
+            <span>定性结果：Flowers 场景下边界与薄结构恢复更稳定</span>
+            <span>结论：几何锚点持续参与训练，能明显改善 joint optimization 的稳定性</span>
+          </div>
+        </div>
+        <aside class="notes">
+          这一页讲 GloSplat 的核心进展。一句话概括，就是把几何约束持续保留到 3DGS 训练里，而不是只在 SfM 阶段用一次。
+          图上可以看到 F 版本更快，A 版本更准。下面的 flowers 定性图说明联合优化对薄结构和纹理边界尤其有效。
+        </aside>
+      </section>
+
+      <section>
+        <div class="slide-shell">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">工作二</div>
+              <h2>SalientGS：重要性驱动的 Gaussian 分配</h2>
+            </div>
+            <div class="time-pill">约 45s</div>
+          </div>
+          <div class="hero-layout compact-hero">
+            <div class="panel figure-panel teaser-figure">
+              <img src="assets/salientgs-teaser.png" alt="SalientGS teaser LPIPS speed chart">
+              <figcaption>论文结果图：SalientGS 以 1.5M Gaussians 获得最佳 LPIPS 与有竞争力的速度。</figcaption>
+            </div>
+            <div class="panel text-panel banner-panel">
+              <ul class="big-list compact">
+                <li>核心思想：把多视图残差聚合成 <strong>underfit / redundancy</strong> 信号，指导 Gaussian 的 <strong>birth + relocation</strong>。</li>
+                <li>整体目标：不再把 COLMAP 当作固定前端，而是做统一的 <strong>SfM-to-3DGS</strong> 管线。</li>
+                <li>结果上：摘要报告 <strong>15 分钟</strong> 端到端重建，感知质量最优，且 `SfM runtime` 对 COLMAP 呈近线性扩展；但室内弱纹理场景仍可能失利。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="bottom-banner">
+            <span>结果总结：统一 SfM-to-3DGS 流程 + 显著性驱动分配，提升了感知质量与效率</span>
+            <span>qualitative analysis 单独下一页展开</span>
+          </div>
+        </div>
+        <aside class="notes">
+          这一页先只讲 SalientGS 的方法和总体结果，不再展开定性图细节。
+          重点是三件事：统一流程、importance-guided allocation、以及 15 分钟端到端重建和最佳 LPIPS。
+        </aside>
+      </section>
+
+      <section>
+        <div class="slide-shell">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">定性分析</div>
+              <h2>SalientGS：Qualitative Analysis</h2>
+            </div>
+            <div class="time-pill">约 35s</div>
+          </div>
+          <figure class="panel figure-panel qualitative-wide">
+            <img src="assets/salientgs-qual-success.jpg" alt="SalientGS garden success case">
+            <figcaption>成功案例：在复杂高频纹理场景中，重要性分配能把容量更多投向难点区域，恢复更清晰的细节。</figcaption>
+          </figure>
+          <div class="bottom-banner">
+            <span>success case 主要出现在 outdoor / high-frequency texture 场景，例如 foliage、bark 与边缘结构</span>
+            <span>这一页只展示最有代表性的成功案例</span>
+          </div>
+        </div>
+        <aside class="notes">
+          这一页只保留最有代表性的 success case。重点强调：在复杂高频纹理区域，重要性分配会让有限 Gaussian 预算更集中到难点区域。
+          failure case 不在这页展开，直接过渡到下一页现存问题，说明上游初始化仍是瓶颈。
+        </aside>
+      </section>
+
+      <section>
+        <div class="slide-shell">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">现存问题</div>
+              <h2>两篇工作的共性瓶颈</h2>
+            </div>
+            <div class="time-pill">约 40s</div>
+          </div>
+          <div class="issue-grid">
+            <div class="panel issue-card">
+              <div class="card-tag">问题 1</div>
+              <h3>上游 SfM / matching 仍是成败前提</h3>
+              <p>两篇论文都明确承认：如果 pair selection、feature matching 或 first-order SfM 初始化失效，后续联合优化只能局部修正，无法彻底补救。</p>
+              <div class="issue-source">对应来源：GloSplat limitation + SalientGS limitation</div>
+            </div>
+            <div class="panel issue-card">
+              <div class="card-tag">问题 2</div>
+              <h3>位姿优化与训练速度存在 tension</h3>
+              <p>联合优化带来精度和鲁棒性，但也需要对投影链路反传，训练开销明显增加。如何兼顾 FastGS 级别速度与 pose refinement，仍未解决。</p>
+              <div class="issue-source">对应来源：SalientGS Conclusion and Limitations</div>
+            </div>
+            <div class="panel issue-card">
+              <div class="card-tag">问题 3</div>
+              <h3>距离真正 end-to-end 还差关键一段</h3>
+              <p>当前梯度主要止步于 3DGS 训练阶段，尚未回传到 retrieval、feature extractor 与 matching 模块。统一可微框架仍是下一步重点。</p>
+              <div class="issue-source">对应来源：GloSplat future work</div>
+            </div>
+          </div>
+          <div class="bottom-banner">
+            <span>结论：当前进展已经证明“联合优化有效”</span>
+            <span>这些经验将作为后续空地重建与 Robotics 研究的技术储备</span>
+          </div>
+        </div>
+        <aside class="notes">
+          这一页是汇报重点之一，要明确告诉老师或组会听众：我们不是只展示结果，还清楚知道当前瓶颈在哪里。
+          三个问题里，最核心的是上游依赖和不可微边界，长期方向就是把前端匹配检索也逐步纳入联合学习。
+        </aside>
+      </section>
+
+      <section>
+        <div class="slide-shell">
+          <div class="slide-header">
+            <div>
+              <div class="eyebrow">总结</div>
+              <h2>当前阶段产出与下一步方向</h2>
+            </div>
+            <div class="time-pill">约 25s</div>
+          </div>
+          <div class="summary-grid two-col">
+            <div class="panel summary-card">
+              <h3>已经完成</h3>
+              <ul class="big-list compact">
+                <li><strong>GloSplat</strong>：验证了几何锚点持续参与训练的价值，速度与精度都取得了可发表结果。</li>
+                <li><strong>SalientGS</strong>：进一步把表示能力分配问题纳入统一优化框架，补强了感知质量与效率。</li>
+                <li>两篇工作形成了清晰连续的研究路线，而不是彼此独立的点状结果。</li>
+              </ul>
+            </div>
+            <div class="panel summary-card">
+              <h3>后续主线</h3>
+              <ul class="big-list compact">
+                <li>这条 3DGS + joint optimization 路线在本阶段先收束，不再作为后续主要探索方向。</li>
+                <li>我的开题主线将回到 <strong>空地重建</strong>，更关注面向真实场景的跨视角建图与重建问题。</li>
+                <li>结合实验室后续规划，研究重点将进一步向 <strong>Robotics</strong> 方向靠拢，避免偏离主航道。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="closing-quote panel">
+            <p>阶段性结论：这两项工作已经完成了方法与实验积累，后续将把相关经验迁移到空地重建与 Robotics 主线中。</p>
+          </div>
+        </div>
+        <aside class="notes">
+          最后一页不要再讲这个方向还会继续深挖，而是强调这两篇工作已经形成了完整的阶段性积累。
+          接着明确说明：后续主线将回到空地重建，并结合实验室规划向 Robotics 靠拢，这些经验会被迁移而不是继续单独展开。
+        </aside>
+      </section>
+    </div>
+  </div>
+  <script src="vendor/reveal/dist/reveal.js"></script>
+  <script src="vendor/reveal/plugin/notes/notes.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1280,
+      height: 720,
+      margin: 0.04,
+      hash: true,
+      center: false,
+      progress: true,
+      controls: true,
+      slideNumber: "c/t",
+      transition: "fade",
+      backgroundTransition: "fade",
+      plugins: [RevealNotes]
+    });
+  </script>
+</body>
+</html>
